@@ -156,10 +156,30 @@
             .summary table td:nth-child(3) {
                 text-align: right;
             }
+            .watermark {
+                position: fixed;
+                top: 50%;
+                left: 50%;
+                width: 400px;
+                opacity: 0.08;
+                transform: translate(-50%, -50%);
+                z-index: -1;
+            }
+
+            .watermark img {
+                width: 100%;
+            }
+
         </style>
     </head>
 
     <body dir="{{ $locale }}">
+
+        
+        <div class="watermark">
+            <img src="file://{{ $logo }}" alt="Watermark Logo">
+        </div>
+
         <div class="page">
             <!-- Header -->
             <div class="page-header">
@@ -304,103 +324,135 @@
                 <!-- Items -->
                 <div class="items">
                     <table class="{{ app()->getLocale   () }}">
+                        @php
+                            $showOfferColumn = $products->contains(fn($p) => $p->offer_price > 0 && $p->offer_price < $p->price);
+                        @endphp
+
                         <thead>
                             <tr>
-                                <th>
-                                    @lang('admin::app.quotes.index.pdf.sku')
-                                </th>
+                                <th>SKU</th>
+                                <th>Product</th>
+                                <th>Price</th>
 
-                                <th>
-                                    @lang('admin::app.quotes.index.pdf.product-name')
-                                </th>
+                                @if($showOfferColumn)
+                                    <th>Offer Price</th>
+                                @endif
 
-                                <th>
-                                    @lang('admin::app.quotes.index.pdf.price')
-                                </th>
-
-                                <th>
-                                    @lang('admin::app.quotes.index.pdf.quantity')
-                                </th>
-
-                                <th>
-                                    @lang('admin::app.quotes.index.pdf.amount')
-                                </th>
-
-                                <th>
-                                    @lang('admin::app.quotes.index.pdf.discount')
-                                </th>
-
-                                <th>
-                                    @lang('admin::app.quotes.index.pdf.tax')
-                                </th>
-
-                                <th>
-                                    @lang('admin::app.quotes.index.pdf.grand-total')
-                                </th>
+                                <th>Qty</th>
+                                <th>Amount</th>
+                                <th>Discount</th>
+                                <th>Tax</th>
+                                <th>Grand Total</th>
                             </tr>
                         </thead>
 
-                        <tbody>
-                            @foreach ($quote->items as $item)
-                                <tr>
-                                    <td>{{ $item->sku }}</td>
 
+                       <tbody>
+                        @php
+                            $newSubTotal = 0;
+                            $newTaxTotal = 0;
+                            $newDiscountTotal = 0;
+                        @endphp
+
+                        @foreach ($quote->items as $item)
+
+                            @php
+                                $product = $products[$item->product_id] ?? null;
+
+                                // choose offer price if valid
+                                $unitPrice = $item->price;
+
+                                $offerPrice = null;
+                                if ($product && $product->offer_price > 0 && $product->offer_price < $product->price) {
+                                    $unitPrice = $product->offer_price;
+                                    $offerPrice = $product->offer_price;
+                                }
+
+                                // row calculations
+                                $rowAmount   = $unitPrice * $item->quantity;
+                                $rowDiscount = $item->discount_amount;
+                                $rowTax      = $item->tax_amount;
+                                $rowGrand    = $rowAmount + $rowTax - $rowDiscount;
+
+                                // summary totals
+                                $newSubTotal     += $rowAmount;
+                                $newDiscountTotal += $rowDiscount;
+                                $newTaxTotal     += $rowTax;
+                            @endphp
+
+                            <tr>
+                                <td>{{ $item->sku }}</td>
+                                <td>{{ $item->name }}</td>
+
+                                {{-- Original Price --}}
+                                <td>{!! core()->formatBasePrice($item->price, true) !!}</td>
+
+                                {{-- Offer price (only if exists) --}}
+                                @if($showOfferColumn)
                                     <td>
-                                        {{ $item->name }}
+                                        @if($offerPrice)
+                                            {!! core()->formatBasePrice($offerPrice, true) !!}
+                                        @else
+                                            -
+                                        @endif
                                     </td>
+                                @endif
 
-                                    <td>{!! core()->formatBasePrice($item->price, true) !!}</td>
+                                <td class="text-center">{{ $item->quantity }}</td>
 
-                                    <td class="text-center">{{ $item->quantity }}</td>
+                                <td class="text-center">{!! core()->formatBasePrice($rowAmount, true) !!}</td>
+                                <td class="text-center">{!! core()->formatBasePrice($rowDiscount, true) !!}</td>
+                                <td class="text-center">{!! core()->formatBasePrice($rowTax, true) !!}</td>
+                                <td class="text-center">{!! core()->formatBasePrice($rowGrand, true) !!}</td>
+                            </tr>
 
-                                    <td class="text-center">{!! core()->formatBasePrice($item->total, true) !!}</td>
-
-                                    <td class="text-center">{!! core()->formatBasePrice($item->discount_amount, true) !!}</td>
-
-                                    <td class="text-center">{!! core()->formatBasePrice($item->tax_amount, true) !!}</td>
-                                    
-                                    <td class="text-center">{!! core()->formatBasePrice($item->total + $item->tax_amount - $item->discount_amount, true) !!}</td>
-                                </tr>
-                            @endforeach
+                        @endforeach
                         </tbody>
+
+
                     </table>
                 </div>
 
                <!-- Summary Table -->
                 <div class="summary">
-                    <table class="{{ app()->getLocale   () }}">
-                        <tbody>
-                            <tr>
-                                <td>@lang('admin::app.quotes.index.pdf.sub-total')</td>
-                                <td>-</td>
-                                <td>{!! core()->formatBasePrice($quote->sub_total, true) !!}</td>
-                            </tr>
-        
-                            <tr>
-                                <td>@lang('admin::app.quotes.index.pdf.tax')</td>
-                                <td>-</td>
-                                <td>{!! core()->formatBasePrice($quote->tax_amount, true) !!}</td>
-                            </tr>
-        
-                            <tr>
-                                <td>@lang('admin::app.quotes.index.pdf.discount')</td>
-                                <td>-</td>
-                                <td>{!! core()->formatBasePrice($quote->discount_amount, true) !!}</td>
-                            </tr>
-        
-                            <tr>
-                                <td>@lang('admin::app.quotes.index.pdf.adjustment')</td>
-                                <td>-</td>
-                                <td>{!! core()->formatBasePrice($quote->adjustment_amount, true) !!}</td>
-                            </tr>
-        
-                            <tr>
-                                <td><strong>@lang('admin::app.quotes.index.pdf.grand-total')</strong></td>
-                                <td><strong>-</strong></td>
-                                <td><strong>{!! core()->formatBasePrice($quote->grand_total, true) !!}</strong></td>
-                            </tr>
-                        </tbody>
-                    </table>
+                                    @php
+                    $newGrandTotal = $newSubTotal + $newTaxTotal - $newDiscountTotal + $quote->adjustment_amount;
+                @endphp
+
+                <table class="{{ app()->getLocale   () }}">
+                    <tbody>
+                        <tr>
+                            <td>Sub Total</td>
+                            <td>-</td>
+                            <td>{!! core()->formatBasePrice($newSubTotal, true) !!}</td>
+                        </tr>
+
+                        <tr>
+                            <td>Tax</td>
+                            <td>-</td>
+                            <td>{!! core()->formatBasePrice($newTaxTotal, true) !!}</td>
+                        </tr>
+
+                        <tr>
+                            <td>Discount</td>
+                            <td>-</td>
+                            <td>{!! core()->formatBasePrice($newDiscountTotal, true) !!}</td>
+                        </tr>
+
+                        <tr>
+                            <td>Adjustment</td>
+                            <td>-</td>
+                            <td>{!! core()->formatBasePrice($quote->adjustment_amount, true) !!}</td>
+                        </tr>
+
+                        <tr>
+                            <td><strong>Grand Total</strong></td>
+                            <td><strong>-</strong></td>
+                            <td><strong>{!! core()->formatBasePrice($newGrandTotal, true) !!}</strong></td>
+                        </tr>
+                    </tbody>
+                </table>
+
                 </div>
             </div>
         </div>

@@ -299,18 +299,18 @@ class Installer extends Command
             ),
 
             'DB_PASSWORD' => password(
-                label: 'Please enter your database password',
-                required: true
+                label: 'Please enter your database password (leave empty if none)',
+                required: false
             ),
         ];
 
         if (
             ! $databaseDetails['DB_DATABASE']
             || ! $databaseDetails['DB_USERNAME']
-            || ! $databaseDetails['DB_PASSWORD']
         ) {
             return $this->error('Please enter the database credentials.');
         }
+
 
         foreach ($databaseDetails as $key => $value) {
             if ($value) {

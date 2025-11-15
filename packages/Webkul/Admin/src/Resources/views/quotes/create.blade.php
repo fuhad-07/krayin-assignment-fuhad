@@ -776,10 +776,18 @@
                      * @return {void}
                      */
                     addProduct(result) {
+
                         this.product.product_id = result.id ?? null;
                         this.product.name = result.name ?? '';
-                        this.product.price = result.price ?? 0;
-                        this.product.quantity = result.quantity ?? 1;
+
+                        // Use offer_price only when offer_price < price AND offer_price != 0
+                        if (result.offer_price && parseFloat(result.offer_price) < parseFloat(result.price)) {
+                            this.product.price = parseFloat(result.offer_price);
+                        } else {
+                            this.product.price = parseFloat(result.price);
+                        }
+
+                        this.product.quantity = 1;
                         this.product.discount_amount = 0;
                         this.product.tax_amount = 0;
                     },

@@ -135,3 +135,11 @@ Krayin CRM is a fully open-source CRM framework which will always be free under 
 ### Security Vulnerabilities
 
 Please don't disclose security vulnerabilities publicly. If you find any security vulnerability in Krayin CRM then please email us: sales@krayincrm.com.
+
+
+# Machine Test – Laravel Installer Modification
+
+### Task Completed:
+- Modified installer to make DB password optional.
+- User can now set DB_PASSWORD="" without installation failure.
+- Updated validation and prompt logic.

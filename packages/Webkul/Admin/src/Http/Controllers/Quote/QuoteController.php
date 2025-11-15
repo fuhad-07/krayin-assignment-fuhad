@@ -189,10 +189,26 @@ class QuoteController extends Controller
     public function print($id): Response|StreamedResponse
     {
         $quote = $this->quoteRepository->findOrFail($id);
+        $productIds = $quote->items->pluck('product_id')->toArray();
+
+        $products = \DB::table('products')
+            ->select('id', 'price', 'offer_price')
+            ->whereIn('id', $quote->items->pluck('product_id'))
+            ->get()
+            ->keyBy('id'); 
+
+        $logo = core()->getConfigData('general.general.admin_logo.logo_image');
+
+        $logoPath = storage_path('app/public/' . $logo);
 
         return $this->downloadPDF(
-            view('admin::quotes.pdf', compact('quote'))->render(),
+            view('admin::quotes.pdf', [
+                'quote' => $quote,
+                'logo'  => $logoPath,
+                'products' => $products,
+            ])->render(),
             'Quote_'.$quote->subject.'_'.$quote->created_at->format('d-m-Y')
         );
     }
+
 }

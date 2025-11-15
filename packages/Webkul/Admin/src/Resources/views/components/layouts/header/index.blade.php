@@ -7,9 +7,10 @@
         <a href="{{ route('admin.dashboard.index') }}">
             @if ($logo = core()->getConfigData('general.general.admin_logo.logo_image'))
                 <img
-                    class="h-10"
+                    class=""
                     src="{{ Storage::url($logo) }}"
                     alt="{{ config('app.name') }}"
+                    style="height: 3.5rem;"
                 />
             @else
                 <img
