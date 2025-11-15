@@ -4,7 +4,6 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
-use Webkul\Installer\Database\Seeders\DatabaseSeeder as KrayinDatabaseSeeder;
 
 class DatabaseSeeder extends Seeder
 {
@@ -30,11 +29,11 @@ class DatabaseSeeder extends Seeder
         // Re-enable foreign key checks
         // DB::statement('SET FOREIGN_KEY_CHECKS=1;');
         $this->call([
-        ContactsSeeder::class,
-        ProductSeeder::class,
-        InventorySeeder::class,
-        LeedsSeeder::class,
-        QuotesSeeder::class,
+            ContactsSeeder::class,
+            ProductSeeder::class,
+            InventorySeeder::class,
+            LeedsSeeder::class,
+            QuotesSeeder::class,
         ]);
     }
 }

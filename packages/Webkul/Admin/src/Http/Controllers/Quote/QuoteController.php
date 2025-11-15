@@ -195,20 +195,19 @@ class QuoteController extends Controller
             ->select('id', 'price', 'offer_price')
             ->whereIn('id', $quote->items->pluck('product_id'))
             ->get()
-            ->keyBy('id'); 
+            ->keyBy('id');
 
         $logo = core()->getConfigData('general.general.admin_logo.logo_image');
 
-        $logoPath = storage_path('app/public/' . $logo);
+        $logoPath = storage_path('app/public/'.$logo);
 
         return $this->downloadPDF(
             view('admin::quotes.pdf', [
-                'quote' => $quote,
-                'logo'  => $logoPath,
+                'quote'    => $quote,
+                'logo'     => $logoPath,
                 'products' => $products,
             ])->render(),
             'Quote_'.$quote->subject.'_'.$quote->created_at->format('d-m-Y')
         );
     }
-
 }

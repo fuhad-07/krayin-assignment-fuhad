@@ -311,7 +311,6 @@ class Installer extends Command
             return $this->error('Please enter the database credentials.');
         }
 
-
         foreach ($databaseDetails as $key => $value) {
             if ($value) {
                 $this->envUpdate($key, $value);
